@@ -1,0 +1,162 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Valentine?</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+  <style>
+    :root{--pink:#ff4d6d;--hot:#ff1e56;--bg:#0b0b12}
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family: 'Princess Sofia', cursive, system-ui; background:var(--bg);color:white;overflow:hidden}.hearts{position:fixed;inset:0;overflow:hidden;z-index:0}
+.heart{position:absolute;font-size:20px;opacity:.7;animation: floatUp linear infinite; transition: transform 0.6s ease-out}
+@keyframes floatUp{from{transform:translateY(110vh) scale(.8)} to{transform:translateY(-10vh) scale(1.2)}}
+
+.container{position:relative;z-index:2;height:100%;display:flex;align-items:center;justify-content:center;padding:16px}
+.card{width:100%;max-width:420px;text-align:center;background:rgba(255,255,255,.06);backdrop-filter: blur(6px);border-radius:20px;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+
+h1{font-size:1.9rem;line-height:1.25;margin:0 0 20px;font-weight:900;letter-spacing:.5px; font-family: 'Princess Sofia', cursive}
+.handwritten{font-family:'Pacifico',cursive;color:#ffb3c6;text-shadow:0 0 10px rgba(255,179,198,.6);display:inline-block;animation: heartbeat 1.6s infinite}
+
+@keyframes heartbeat{0%{transform:scale(1)}14%{transform:scale(1.15)}28%{transform:scale(1)}42%{transform:scale(1.15)}70%{transform:scale(1)}100%{transform:scale(1)}}
+
+.buttons{display:flex;gap:14px;justify-content:center;position:relative}
+button{flex:1;border:none;border-radius:999px;padding:14px 18px;font-size:1.05rem;font-weight:800;cursor:pointer;font-family:'Princess Sofia', cursive}
+#yes{background:linear-gradient(135deg,var(--pink),var(--hot));color:white}
+#no{background:#1f1f2e;color:#bbb;position:relative}
+
+.celebrate{display:none}
+.celebrate h2{font-size:2rem;font-weight:900;margin:10px 0 12px}
+.photo-wrapper{position:relative;display:inline-block}
+.photo{width:100%;max-width:320px;border-radius:22px;box-shadow:0 15px 40px rgba(255,0,80,.45);border:3px solid rgba(255,255,255,.25);object-fit:cover;animation: popIn .6s ease-out both; z-index:1}
+.sparkle{position:absolute;width:6px;height:6px;background:white;border-radius:50%;box-shadow:0 0 8px #fff;animation: sparkleAnim 1s infinite; opacity:0.8}
+@keyframes popIn{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes sparkleAnim{0%{transform:translate(0,0) scale(1);opacity:1}50%{transform:translate(4px,-4px) scale(1.3);opacity:0.5}100%{transform:translate(-4px,4px) scale(1);opacity:0}}
+
+.forever{font-size:1.1rem;font-weight:500;margin:10px 0 14px;color:#fff;text-shadow:0 0 10px rgba(255,77,109,.8); font-family:'Princess Sofia', cursive; line-height:1.4;}
+
+.graffiti{position:fixed;inset:0;pointer-events:none;z-index:3}
+.tag{position:absolute;font-weight:900;opacity:.25;transform:rotate(var(--r));color:#ff7a00;text-shadow:0 0 10px rgba(255,122,0,.6)}
+
+canvas{position:fixed;inset:0;pointer-events:none;z-index:4}
+
+.heart.morph{animation: morph 1.2s ease-in-out forwards}
+@keyframes morph{to{opacity:0;transform:scale(2)}}
+
+  </style>
+</head>
+<body>
+  <div class="hearts" id="hearts"></div>  <div class="container">
+    <div class="card" id="card">
+      <div class="ask" id="ask">
+        <h1><span class="handwritten">BINDERYA</span>, WILL YOU BE MY VALENTINE?</h1>
+        <div class="buttons">
+          <button id="yes">YES</button>
+          <button id="no">NO</button>
+        </div>
+      </div><div class="celebrate" id="celebrate">
+    <h2>Told you 😏💖 <span id="herName"></span> couldn’t resist me</h2>
+    <div class="photo-wrapper">
+      <img class="photo" src="https://i.imgur.com/b1NqFQY.jpeg" alt="Us" />
+    </div>
+    <p class="forever">
+      Gave all my efforts so you feel loved & cherished 💖 A boy who puts you first, accepts your flaws, and always keeps you in his prayers.
+    </p>
+  </div>
+</div>
+
+  </div>  <div class="graffiti" id="graffiti"></div>
+  <audio id="loveMusic" preload="auto">
+    <source src="https://assets.mixkit.co/music/preview/mixkit-romantic-piano-625.mp3" type="audio/mpeg">
+  </audio>
+  <canvas id="fireworks"></canvas>  <script>
+    document.getElementById('herName').textContent = 'Binderya';
+
+    const hearts = document.getElementById('hearts');
+    const heartEmojis = ['❤️','💖','💘','💕','💞','💗'];
+    for(let i=0;i<40;i++){
+      const s = document.createElement('span');
+      s.className='heart';
+      s.textContent = heartEmojis[Math.floor(Math.random()*heartEmojis.length)];
+      s.style.left = Math.random()*100+'vw';
+      s.style.animationDuration = 6+Math.random()*10+'s';
+      s.style.animationDelay = Math.random()*-10+'s';
+      s.style.fontSize = 14+Math.random()*26+'px';
+      hearts.appendChild(s);
+    }
+
+    const no = document.getElementById('no');
+    const moveNo = () => {
+      const parent = no.parentElement.getBoundingClientRect();
+      const maxX = parent.width - no.offsetWidth;
+      const maxY = parent.height - no.offsetHeight;
+      no.style.position='absolute';
+      no.style.left = Math.max(0, Math.random()*maxX) + 'px';
+      no.style.top  = Math.max(0, Math.random()*maxY) + 'px';
+    };
+    ['mouseenter','touchstart','touchmove'].forEach(evt=>{
+      no.addEventListener(evt, (e)=>{ e.preventDefault(); moveNo(); }, {passive:false});
+    });
+    no.addEventListener('click', e=> e.preventDefault());
+
+    document.getElementById('yes').addEventListener('click', ()=>{
+      document.getElementById('ask').style.display='none';
+      document.getElementById('celebrate').style.display='block';
+      const music = document.getElementById('loveMusic');
+      music.volume = 0.6;
+      music.play().catch(()=>{});
+      spawnGraffiti();
+      startFireworks();
+      morphHearts();
+      attractHearts();
+      sparklePhoto();
+    });
+
+    function spawnGraffiti(){
+      const g = document.getElementById('graffiti');
+      const words = ['LOVE','XOXO','❤️','FOREVER','PREETI','VALENTINE'];
+      for(let i=0;i<30;i++){
+        const t = document.createElement('div');
+        t.className='tag';
+        t.textContent = words[Math.floor(Math.random()*words.length)];
+        t.style.left = Math.random()*100+'vw';
+        t.style.top  = Math.random()*100+'vh';
+        t.style.fontSize = 24+Math.random()*48+'px';
+        t.style.setProperty('--r', (Math.random()*60-30)+'deg');
+        g.appendChild(t);
+      }
+    }
+
+    function morphHearts(){document.querySelectorAll('.heart').forEach(h=>h.classList.add('morph'));}
+
+    function startFireworks(){const c=document.getElementById('fireworks'),ctx=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;let particles=[];function boom(){const x=Math.random()*c.width,y=Math.random()*c.height/2;for(let i=0;i<60;i++){particles.push({x,y,dx:(Math.random()-.5)*6,dy:(Math.random()-.5)*6,l:60});}}setInterval(boom,900);function draw(){ctx.clearRect(0,0,c.width,c.height);particles.forEach(p=>{ctx.fillStyle='rgba(255,80,120,.8)';ctx.beginPath();ctx.arc(p.x,p.y,2,0,Math.PI*2);ctx.fill();p.x+=p.dx;p.y+=p.dy;p.l--;});particles=particles.filter(p=>p.l>0);requestAnimationFrame(draw);}draw();}
+
+    function attractHearts(){
+      const photo = document.querySelector('.photo');
+      const heartsArr = document.querySelectorAll('.heart');
+      setInterval(()=>{
+        const rect = photo.getBoundingClientRect();
+        heartsArr.forEach(h=>{
+          const hx = h.offsetLeft + h.offsetWidth/2;
+          const hy = h.offsetTop + h.offsetHeight/2;
+          const dx = rect.left + rect.width/2 - hx;
+          const dy = rect.top + rect.height/2 - hy;
+          h.style.transform = `translate(${dx*0.05}px,${dy*0.05}px)`;
+        });
+      },30);
+    }
+
+    function sparklePhoto(){
+      const wrapper = document.querySelector('.photo-wrapper');
+      for(let i=0;i<15;i++){
+        const s = document.createElement('div');
+        s.className='sparkle';
+        s.style.top = Math.random()*100 + '%';
+        s.style.left = Math.random()*100 + '%';
+        s.style.animationDelay = Math.random()+'s';
+        wrapper.appendChild(s);
+      }
+    }
+  </script></body>
+</html>
